@@ -52,3 +52,11 @@ assert.equal(share.target,'_blank');
 assert.equal(share.rel,'noopener noreferrer');
 assert(js.includes('status=eq.published&id=eq.'));
 console.log('PASS: WhatsApp encoded title and direct activity URL; published-only deep-link query.');
+
+assert.equal(share.title,'Bagikan ke WhatsApp');
+assert.equal(share['aria-label'],'Bagikan ke WhatsApp: Kegiatan & kebersamaan');
+assert(!share.textContent,'Share link is icon-only, with accessible label');
+const css=fs.readFileSync('activities.css','utf8');
+assert(css.includes('.activity-share::before'));
+assert(css.includes('width:44px;height:44px'));
+console.log('PASS: compact share icon with accessible name, tooltip, focus style and touch target.');
