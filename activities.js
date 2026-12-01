@@ -5,6 +5,14 @@
   const cfg=window.GMPI_SUPABASE_CONFIG||{};
   const root=(cfg.url||'').replace(/\/$/,'');
   function media(path) { return /^(photos\/[a-f0-9-]+\.(jpg|png|webp)|videos\/[a-f0-9-]+\.mp4)$/.test(path||'') ? `${root}/storage/v1/object/public/activity-media/${path}` : ''; }
+  function shareButton(title, id, href) {
+    const link=el('a','Bagikan ke WhatsApp','activity-share');
+    const url=href || `https://www.gmpisidoarjo.com/?kegiatan=${encodeURIComponent(id)}#lensa`;
+    link.href=`https://wa.me/?text=${encodeURIComponent(`${title}\n\nDokumentasi kegiatan GMPI DPD Sidoarjo:\n${url}`)}`;
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.setAttribute('aria-label',`Bagikan ke WhatsApp: ${title}`);
+    return link;
+  }
   function show(post) {
     const dialog=el('dialog',null,'activity-dialog');
     const close=el('button','Tutup ×','activity-close'); close.type='button';
@@ -13,6 +21,7 @@
     for(const [i,path] of (post.album_paths||[]).entries()){if(!media(path))continue;const figure=el('figure');const photo=el('img');photo.src=media(path);photo.alt=`${post.title} — foto ${i+2}`;photo.loading='lazy';figure.append(photo,el('figcaption',`Foto ${i+2}`));dialog.append(figure);}
     if(post.event_date)dialog.append(el('p',`Tanggal kegiatan: ${post.event_date}`));
     dialog.append(el('p',post.description,'activity-description'));
+    if(post.id && post.status !== 'draft' && post.status !== 'hidden')dialog.append(shareButton(post.title,post.id));
     if(media(post.video_path)){const video=el('video');video.src=media(post.video_path);video.controls=true;video.playsInline=true;video.preload='none';dialog.append(video);}
     close.onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
     dialog.addEventListener('close',()=>{dialog.querySelectorAll('video').forEach(v=>v.pause());dialog.remove();});
@@ -87,10 +96,35 @@
         const button=el('button',null,'activity-open');button.type='button';button.setAttribute('aria-label',`Lihat dokumentasi: ${p.title}`);
         const photo=el('div',null,'photo-placeholder placeholder-red has-photo');const img=el('img',null,'gallery-photo');img.src=media(p.image_path);img.alt=p.title;img.loading='lazy';photo.append(img,el('span','DOKUMENTASI KEGIATAN','photo-label'));
         const caption=el('div',null,'tile-caption');caption.append(el('span',categories[p.category]),el('b',p.title),el('small',p.event_date||'Dokumentasi kegiatan'),el('small','Lihat foto & video →'));
-        button.append(photo,caption);button.onclick=()=>show(p);tile.append(button);fragment.append(tile);
+        button.append(photo,caption);button.onclick=()=>show(p);tile.append(button,shareButton(p.title,p.id));fragment.append(tile);
       }
-      grid.prepend(fragment);const selected=document.querySelector('.filter-button.selected');if(selected)selected.click();
+      grid.prepend(fragment);
+      const requested=new URLSearchParams(window.location.search).get('kegiatan');
+      if(requested && /^[0-9a-f-]{36}$/i.test(requested)) {
+        let post=rows.find(p=>p.id===requested);
+        if(!post) {
+          const direct=`${root}/rest/v1/activity_posts?status=eq.published&id=eq.${encodeURIComponent(requested)}&select=`;
+          let detail=await fetch(direct+fields+',album_paths',{headers});
+          if(detail.status===400){const e=await detail.clone().json().catch(()=>({}));if(e.code==='42703'||e.code==='PGRST204')detail=await fetch(direct+fields,{headers});}
+          if(detail.ok)post=(await detail.json())[0];
+        }
+        if(post && media(post.image_path))show(post);
+        else {const notice=el('p','Kegiatan pada tautan ini tidak tersedia atau sudah tidak ditayangkan.','activity-link-notice');notice.setAttribute('role','status');grid.before(notice);}
+      }
+      const selected=document.querySelector('.filter-button.selected');if(selected)selected.click();
     }catch(_){/* Preserve existing static documentation if backend is not configured or offline. */}
   }
+  // Existing static tiles keep their original destinations and receive share links.
+  document.querySelectorAll('#lensa .gallery-tile').forEach((tile,index)=>{
+    const title=tile.querySelector('.tile-caption b')?.textContent || 'Dokumentasi kegiatan GMPI';
+    const destination=tile.tagName==='A'?tile.getAttribute('href'):null;
+    tile.id=tile.id||`lensa-dokumentasi-${index+1}`;
+    const href=destination?new URL(destination,'https://www.gmpisidoarjo.com/').href:`https://www.gmpisidoarjo.com/#${tile.id}`;
+    const share=shareButton(title,null,href);
+    if(tile.tagName==='A'){
+      const wrapper=el('article',null,tile.className);wrapper.dataset.category=tile.dataset.category;
+      tile.before(wrapper);tile.classList.remove('gallery-tile');wrapper.append(tile,share);
+    }else tile.append(share);
+  });
   loadPublic();
 })();

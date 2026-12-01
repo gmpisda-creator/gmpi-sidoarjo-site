@@ -5,7 +5,7 @@ const js=fs.readFileSync('activities.js','utf8');
 const sql=fs.readFileSync('supabase/migrations/202610310038_lensa_kegiatan.sql','utf8');
 const admin=fs.readFileSync('admin.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
-const context={window:{},document:{querySelector:()=>null}};
+const context={window:{},document:{querySelector:()=>null,querySelectorAll:()=>[]}};
 vm.runInNewContext(js,context);
 assert.equal(typeof context.window.GMPIActivities.admin,'function');
 assert(!js.includes('innerHTML'));
@@ -31,8 +31,8 @@ assert(!js.includes('select=*'));
 for(const oldSchema of [true,false]) {
  const calls=[];let inserted=false;
  const grid={prepend:()=>{inserted=true}};
- const sandbox={window:{GMPI_SUPABASE_CONFIG:{url:'https://test.invalid',publishableKey:'test'}},
- document:{querySelector:s=>s==='#lensa .masonry-grid'?grid:null,createDocumentFragment:()=>({append(){}})},
+ const sandbox={URLSearchParams,window:{location:{search:''},GMPI_SUPABASE_CONFIG:{url:'https://test.invalid',publishableKey:'test'}},
+ document:{querySelectorAll:()=>[],querySelector:s=>s==='#lensa .masonry-grid'?grid:null,createDocumentFragment:()=>({append(){}})},
  fetch:async url=>{calls.push(url);return oldSchema&&calls.length===1
  ? {status:400,ok:false,clone:()=>({json:async()=>({code:'42703'})})}
  : {status:200,ok:true,json:async()=>[]};}};
@@ -43,3 +43,12 @@ for(const oldSchema of [true,false]) {
  if(oldSchema)assert(!calls[1].includes('album_paths'));
 }
 console.log('PASS: album constraints, upload guard, no wildcard, public old/new schema compatibility');
+
+const shareContext={window:{},document:{querySelector:()=>null,querySelectorAll:()=>[],createElement:tag=>({tag,setAttribute(k,v){this[k]=v;}})}};
+vm.runInNewContext(js.replace('window.GMPIActivities={admin};','window.GMPIActivities={admin,shareButton};'),shareContext);
+const share=shareContext.window.GMPIActivities.shareButton('Kegiatan & kebersamaan', '123');
+assert.equal(new URL(share.href).searchParams.get('text'),'Kegiatan & kebersamaan\n\nDokumentasi kegiatan GMPI DPD Sidoarjo:\nhttps://www.gmpisidoarjo.com/?kegiatan=123#lensa');
+assert.equal(share.target,'_blank');
+assert.equal(share.rel,'noopener noreferrer');
+assert(js.includes('status=eq.published&id=eq.'));
+console.log('PASS: WhatsApp encoded title and direct activity URL; published-only deep-link query.');
