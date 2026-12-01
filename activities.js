@@ -6,7 +6,8 @@
   const root=(cfg.url||'').replace(/\/$/,'');
   function media(path) { return /^(photos\/[a-f0-9-]+\.(jpg|png|webp)|videos\/[a-f0-9-]+\.mp4)$/.test(path||'') ? `${root}/storage/v1/object/public/activity-media/${path}` : ''; }
   function shareButton(title, id, href) {
-    const link=el('a','Bagikan ke WhatsApp','activity-share');
+    const link=el('a',null,'activity-share');
+    link.setAttribute('title','Bagikan ke WhatsApp');
     const url=href || `https://www.gmpisidoarjo.com/?kegiatan=${encodeURIComponent(id)}#lensa`;
     link.href=`https://wa.me/?text=${encodeURIComponent(`${title}\n\nDokumentasi kegiatan GMPI DPD Sidoarjo:\n${url}`)}`;
     link.target='_blank';link.rel='noopener noreferrer';
