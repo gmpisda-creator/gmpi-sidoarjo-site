@@ -7,7 +7,10 @@ assert(!/\brequired\b/.test(select));
 assert(select.includes('name="division"'));
 assert(select.includes('aria-describedby="join-division-help"'));
 assert(html.includes('Belum memilih bidang / lewati'));
-assert(html.includes('DPC bukan bidang pergerakan'));
+assert(html.includes('Penempatan resmi tetap diperiksa pengurus'));
+for (const role of ['Ketua DPC','Sekretaris DPC','Bendahara DPC']) assert(html.includes(`<option value="${role}">${role}</option>`));
+const js=fs.readFileSync('script.js','utf8');
+assert(js.includes("p_division: isDpcRole(val('division')) ? null : val('division')"));
 for(const id of ['join-nik','join-contact','join-pledge']) {
  assert(new RegExp(`<input\\b[^>]*id="${id}"[^>]*\\brequired\\b`).test(html));
 }

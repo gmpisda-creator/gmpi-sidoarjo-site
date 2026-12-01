@@ -111,6 +111,19 @@
   const joinForm = document.querySelector('#join-form');
   const joinStatus = document.querySelector('#join-status');
   const joinDivision = document.querySelector('#join-division');
+  const dpcRoles = ['Ketua DPC', 'Sekretaris DPC', 'Bendahara DPC'];
+  const isDpcRole = value => dpcRoles.includes(value);
+  let autoDpcTitle = '';
+  joinDivision?.addEventListener('change', () => {
+    const job = joinForm.querySelector('[name="jabatan"]');
+    if (isDpcRole(joinDivision.value)) {
+      job.value = joinDivision.value;
+      autoDpcTitle = job.value;
+    } else if (autoDpcTitle && job.value === autoDpcTitle) {
+      job.value = ''; autoDpcTitle = '';
+    }
+  });
+
   const joinPresets = {
     mpi: 'Militansi Perempuan Indonesia (MPI Sidoarjo)',
     squad: 'Squad Militansi — Pengamanan & Solidaritas',
@@ -293,8 +306,8 @@
         p_rw: luar ? null : val('rw'),
         p_kode_pos: luar ? null : val('kode_pos'),
         p_kota_luar: luar ? val('kota_luar') : null,
-        p_division: val('division'),
-        p_jabatan: val('jabatan') || null,
+        p_division: isDpcRole(val('division')) ? null : val('division'),
+        p_jabatan: val('jabatan') || (isDpcRole(val('division')) ? val('division') : null),
         p_ktp_key: ktpKey, p_profile_key: profilKey
       };
       const res = await window.GMPIRegistrationRequest.request(`${apiRoot}/rest/v1/rpc/submit_member_registration_consented`, {

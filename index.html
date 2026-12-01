@@ -231,10 +231,15 @@
           </div>
           <div id="domisili-luar" hidden><label for="join-kota-luar">Kota / kabupaten domisili</label><input id="join-kota-luar" name="kota_luar" maxlength="80" placeholder="cth: Kab. Malang / Kota Surabaya"></div>
           <label for="join-address">Nama jalan / gang / blok / nomor rumah <span class="label-detail">(nama desa &amp; kecamatan tak perlu ditulis lagi)</span></label><textarea id="join-address" name="address" rows="2" autocomplete="street-address" placeholder="cth: Perum Graha Bougenville Kav. 22–23" required></textarea>
-          <label for="join-division">Bidang pergerakan yang diminati <span class="label-detail">(opsional)</span></label>
-          <p id="join-division-help" class="form-footnote">Boleh dikosongkan jika belum memilih bidang. DPC bukan bidang pergerakan; tuliskan jabatan seperti Ketua DPC Porong pada kolom Jabatan pengurus. Penempatan DPC ditetapkan pengurus melalui menu Kartu anggota.</p>
+          <label for="join-division">Bidang pergerakan / jabatan DPC <span class="label-detail">(opsional)</span></label>
+          <p id="join-division-help" class="form-footnote">Boleh dikosongkan. Pilihan Ketua, Sekretaris, atau Bendahara DPC akan mengisi kolom Jabatan pengurus. Lengkapi nama kecamatan DPC di kolom jabatan bila perlu. Penempatan resmi tetap diperiksa pengurus.</p>
           <select id="join-division" name="division" aria-describedby="join-division-help">
             <option value="">Belum memilih bidang / lewati</option>
+            <optgroup label="Jabatan DPC">
+              <option value="Ketua DPC">Ketua DPC</option>
+              <option value="Sekretaris DPC">Sekretaris DPC</option>
+              <option value="Bendahara DPC">Bendahara DPC</option>
+            </optgroup>
             <optgroup label="Badan dan satuan pergerakan">
               <option>Lembaga Bantuan Hukum / Advokasi Hukum Rakyat</option>
               <option>Squad Militansi — Pengamanan &amp; Solidaritas</option>
@@ -446,7 +451,7 @@
   <script src="vendor/qrcode-generator.js"></script>
   <script src="member-card.js?v=dpd-emas-2"></script>
   <script src="registration-request.js?v=1"></script>
-  <script src="script.js?v=registration-consent-2"></script>
+  <script src="script.js?v=registration-dpc-3"></script>
   <script src="starfield.js"></script>
   <script src="store.js"></script>
   <script src="news.js?v=202611-kabut-bintang"></script>
