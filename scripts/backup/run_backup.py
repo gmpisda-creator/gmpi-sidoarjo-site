@@ -248,8 +248,8 @@ def main():
         require(metadata['md5Checksum'] == hashlib.md5(encrypted).hexdigest())
         permissions_private(drive, result['id'])
         print('SUCCESS: encrypted archive uploaded; size/checksum and private permissions verified.')
-        print('Folder: GMPI Backup - Privat. No source data deleted. No automatic schedule enabled.')
-        print('A restoration test remains necessary before relying on this backup.')
+        print('Folder: GMPI Backup - Privat. No source data deleted. Existing backups retained.')
+        print('This upload check is not a restoration test of this new archive.')
 
 
 if __name__ == '__main__':
