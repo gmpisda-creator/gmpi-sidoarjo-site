@@ -63,3 +63,14 @@ are removed on ordinary completion/failure and the hosted runner is ephemeral.
 
 Mock/non-sensitive encryption tests cover roundtrip, wrong password, header changes
 and ciphertext tampering. Production credentials are not used by these tests.
+
+## Verify an existing Drive archive (manual)
+
+`backup-verify.yml` uses only the Drive credential and encryption password, NOT
+production database or Storage credentials. It checks the newest app-tagged archive
+in the private app folder, downloads it, compares size/MD5, authenticates decryption,
+checks every object's SHA-256 and database hash, rejects unsafe/duplicate/unexpected
+archive paths, and reads the entire database archive with pg_restore to /dev/null
+inside a network-disabled container. Temporary plaintext is removed on exit. No
+Google files are written or deleted. Safe results appear in the GitHub job summary.
+This is round-trip archive validation, NOT an isolated database restoration test.
