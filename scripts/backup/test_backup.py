@@ -1,5 +1,5 @@
 import unittest
-from run_backup import encrypt, decrypt, database_failure_code
+from run_backup import encrypt, decrypt, database_failure_code, database_environment, PROJECT
 
 
 class EncryptionTests(unittest.TestCase):
@@ -17,9 +17,6 @@ class EncryptionTests(unittest.TestCase):
             decrypt(b'INVALID!' + encrypted[8:], password)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 
 class DiagnosticTests(unittest.TestCase):
     def test_fixed_labels_only(self):
@@ -34,3 +31,29 @@ class DiagnosticTests(unittest.TestCase):
         for error, expected in cases:
             self.assertEqual(database_failure_code(error), expected)
             self.assertNotIn('secret-value', database_failure_code(error))
+
+
+class DatabaseEnvironmentTests(unittest.TestCase):
+    def test_pooler_uri(self):
+        env = database_environment(f'postgresql://postgres.{PROJECT}:example%40pass@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require')
+        self.assertEqual(env['PGDATABASE'], 'postgres')
+        self.assertEqual(env['PGPASSWORD'], 'example@pass')
+        self.assertEqual(env['PGPORT'], '5432')
+        self.assertTrue(env['PGHOST'].endswith('.pooler.supabase.com'))
+        self.assertEqual(env['PGSSLMODE'], 'require')
+
+    def test_direct_uri(self):
+        env = database_environment(f'postgresql://postgres:example@db.{PROJECT}.supabase.co/postgres')
+        self.assertEqual(env['PGUSER'], 'postgres')
+        self.assertEqual(env['PGDATABASE'], 'postgres')
+
+    def test_reject_unsafe_or_unsupported(self):
+        base = f'postgresql://postgres.{PROJECT}:example@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres'
+        for uri in (base + '?sslmode=disable', base + '?host=other', base + '#fragment',
+                    base.replace('pooler.supabase.com', 'example.com')):
+            with self.assertRaises(ValueError):
+                database_environment(uri)
+
+
+if __name__ == '__main__':
+    unittest.main()
