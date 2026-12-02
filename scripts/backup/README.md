@@ -92,3 +92,11 @@ schemas and Supabase services. Do NOT use this test's database as an application
 production replacement. A pass cannot certify access control or application behavior.
 Unsupported table types/default dependencies cause failure rather than skipped rows.
 Full Supabase recovery and authorization tests remain pending. No schedule enabled.
+
+Recovery dependency correction: public.activity_posts has an inline CHECK calling
+public.valid_activity_album(text[]). The TOC selector now includes exactly that
+archived function signature in its original order. It does not invent a function,
+remove the CHECK, or include other application functions. Inline CHECK constraints
+in table definitions remain enforced during data load. Earlier wording that all
+constraints/functions were excluded was too broad: only other functions and
+post-data constraints/indexes are excluded. Missing unknown dependencies still fail.
