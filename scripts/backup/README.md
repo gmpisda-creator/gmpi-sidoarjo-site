@@ -4,8 +4,9 @@ Owner-approved daily schedule: `0 19 * * *` UTC, equivalent to 02.00 WIB
 (Asia/Jakarta) the following day. GitHub schedules may be delayed or skipped;
 this is not an exact-time guarantee. Runs use the default branch (main).
 Manual workflow_dispatch remains available on main. No automatic deletion,
-retention rotation, or custom success/failure email is configured. All existing
-archives are retained. Until notifications and quota monitoring are configured,
+retention rotation is configured. Custom success/failure email requires the
+App Password setup below; it is not active until configured. All existing
+archives are retained. Until email and quota monitoring are confirmed,
 check Actions results and available Drive space regularly; silence is not success.
 GitHub may disable scheduled workflows in public repositories after 60 days of
 repository inactivity. To pause, disable the workflow in Actions (also disables
@@ -113,3 +114,29 @@ remove the CHECK, or include other application functions. Inline CHECK constrain
 in table definitions remain enforced during data load. Earlier wording that all
 constraints/functions were excluded was too broad: only other functions and
 post-data constraints/indexes are excluded. Missing unknown dependencies still fail.
+
+## Email setup (Gmail, no paid service)
+
+The separate `notify` job runs after the backup job, including backup failure, using
+only `BACKUP_GMAIL_APP_PASSWORD`. It has no database, Storage, Drive or encryption
+secrets. Sender and recipient are fixed to gmpisda@gmail.com. Emails contain only
+status and the run link, never archives or member data. Without the secret the job
+reports EMAIL NOT CONFIGURED and leaves backups operational. Delivery failure makes
+the notify job fail; inspect the separate backup job for the actual backup result.
+
+Owner setup (never send credentials in chat):
+1. Sign in to the official Google account and enable Google 2-Step Verification.
+2. Open https://myaccount.google.com/apppasswords and create an App Password named
+   `GMPI Backup GitHub`. Do NOT use the normal Google account password.
+3. In repository Settings → Secrets and variables → Actions → New repository secret,
+   use Name `BACKUP_GMAIL_APP_PASSWORD` and paste the generated App Password into Secret.
+4. Run the backup workflow manually once on main. Check both backup and notify jobs,
+   then the official inbox/spam folder. SMTP acceptance does not guarantee delivery.
+
+If Google does not offer App Passwords (account/security policy restrictions), stop
+and choose another mail provider rather than weakening account security. Revoke the
+App Password to disable sending; delete the GitHub secret as well. Keep all previous
+backup secrets unchanged. This email is a best-effort run-result notice: no workflow
+run means no email. Scheduler outages, skipped schedules, forced cancellation and
+GitHub runner outages may prevent notification. Independent missed-run monitoring
+and Drive quota alerts are not implemented.
