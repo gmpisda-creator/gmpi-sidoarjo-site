@@ -112,6 +112,29 @@ def backup_storage(root, secret):
     return buckets, records
 
 
+
+def database_failure_code(error):
+    """Return only fixed labels, never echo provider output or extracted values."""
+    text = error.decode('utf-8', errors='replace').lower()
+    rules = [
+        ('DB_AUTH_FAILED', ('password authentication failed', 'authentication failed')),
+        ('DB_POOLER_USER', ('tenant or user not found',)),
+        ('DB_VERSION_MISMATCH', ('server version mismatch', 'aborting because of server version')),
+        ('DB_PERMISSION_DENIED', ('permission denied', 'must be owner', 'must be superuser')),
+        ('DB_DNS_FAILED', ('could not translate host name', 'name or service not known')),
+        ('DB_CONNECTION_TIMEOUT', ('connection timed out', 'timeout expired')),
+        ('DB_CONNECTION_REFUSED', ('connection refused', 'network is unreachable')),
+        ('DB_TLS_FAILED', ('ssl error', 'ssl connection', 'certificate verify failed')),
+        ('DB_CONNECTION_LIMIT', ('too many connections', 'maxclients', 'remaining connection slots')),
+        ('DB_URI_INVALID', ('invalid uri', 'invalid percent-encoded', 'invalid integer value', 'invalid connection option')),
+        ('DB_LOCK_TIMEOUT', ('lock timeout', 'canceling statement due to statement timeout')),
+    ]
+    for code, patterns in rules:
+        if any(pattern in text for pattern in patterns):
+            return code
+    return 'DB_EXPORT_UNCLASSIFIED'
+
+
 def main():
     global STAGE
     os.umask(0o077)
@@ -137,13 +160,16 @@ def main():
         (root / 'objects').mkdir()
         STAGE = 'database export'
         # PGDATABASE never appears in command arguments or logs. Enforce TLS.
-        env = dict(os.environ, PGDATABASE=database, PGSSLMODE='require')
+        env = dict(os.environ, PGDATABASE=database, PGSSLMODE='require', PGCONNECT_TIMEOUT='30')
         dump = root / 'database.dump'
         with dump.open('wb') as output:
-            subprocess.run(['docker', 'run', '--rm', '-e', 'PGDATABASE', '-e', 'PGSSLMODE',
+            result = subprocess.run(['docker', 'run', '--rm', '-e', 'PGDATABASE', '-e', 'PGSSLMODE', '-e', 'PGCONNECT_TIMEOUT',
                             'postgres:17', 'pg_dump', '--format=custom', '--no-owner', '--no-acl',
                             '--lock-wait-timeout=60000'], env=env, stdout=output,
-                           stderr=subprocess.DEVNULL, check=True, timeout=900)
+                           stderr=subprocess.PIPE, check=False, timeout=900)
+        if result.returncode != 0:
+            print('Database diagnostic: ' + database_failure_code(result.stderr))
+            raise RuntimeError('Database export failed')
         require(0 < dump.stat().st_size <= MAX_BYTES)
         STAGE = 'database archive validation'
         with dump.open('rb') as source:
