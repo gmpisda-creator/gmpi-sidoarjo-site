@@ -74,3 +74,21 @@ archive paths, and reads the entire database archive with pg_restore to /dev/nul
 inside a network-disabled container. Temporary plaintext is removed on exit. No
 Google files are written or deleted. Safe results appear in the GitHub job summary.
 This is round-trip archive validation, NOT an isolated database restoration test.
+
+## Isolated application-table recovery test
+
+`backup-restore-test.yml` downloads and validates the same latest encrypted archive,
+then restores public TABLE/TYPE/SEQUENCE/DEFAULT and data entries into a fresh
+PostgreSQL 17 container. No network, published ports, production connection secret,
+or Storage key is available to the container. Trust authentication applies only
+inside this disposable container. The test compares every public table row count
+against COPY records in the archive and checks for duplicate card tokens. The
+container and its anonymous data volume are deleted in a finally block. Temporary
+plaintext is never uploaded as an artifact; raw errors/rows are suppressed.
+
+This is intentionally a LIMITED data recovery rehearsal, not full disaster recovery.
+It excludes functions, constraints/indexes, triggers, RLS, ACLs, auth/storage managed
+schemas and Supabase services. Do NOT use this test's database as an application or
+production replacement. A pass cannot certify access control or application behavior.
+Unsupported table types/default dependencies cause failure rather than skipped rows.
+Full Supabase recovery and authorization tests remain pending. No schedule enabled.

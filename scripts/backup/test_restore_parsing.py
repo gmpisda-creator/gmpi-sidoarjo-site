@@ -1,0 +1,23 @@
+import unittest
+from restore_tables import selected_entries, copy_counts
+
+
+class RestoreParsingTests(unittest.TestCase):
+    def test_selection_excludes_security_and_functions(self):
+        selected, tables = selected_entries('''1; 1 1 TABLE public member_cards postgres
+2; 1 2 TABLE public member_registrations postgres
+3; 0 1 TABLE DATA public member_cards postgres
+4; 0 2 TABLE DATA public member_registrations postgres
+5; 1 9 FUNCTION public unsafe() postgres
+6; 1 8 TABLE auth users postgres
+7; 1 3 POLICY public member_cards reader postgres''')
+        self.assertEqual(tables, ['member_cards', 'member_registrations'])
+        self.assertNotIn('FUNCTION', selected)
+        self.assertNotIn('POLICY', selected)
+        self.assertNotIn('auth', selected)
+
+    def test_copy_data_count(self):
+        self.assertEqual(copy_counts('COPY public.member_cards (id) FROM stdin;\n1\n2\n\\.\nCOPY public.member_registrations (id) FROM stdin;\n\\.\n'),
+                         {'member_cards': 2, 'member_registrations': 0})
+        with self.assertRaises(ValueError):
+            copy_counts('COPY public.member_cards (id) FROM stdin;\n1')
