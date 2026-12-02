@@ -18,3 +18,9 @@ Thumbs.db
 
 # Original connector downloads; publish only selected optimized assets
 /google_drive/
+
+# Backup credentials and local Python caches
+__pycache__/
+*.pyc
+/GMPI-Backup-Private/
+/backup-output/
