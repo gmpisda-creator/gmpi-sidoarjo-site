@@ -118,8 +118,10 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except Exception:
-        message = 'FAILED archive verification stage: ' + STAGE + '. No source data changed.'
+    except Exception as error:
+        from restore_tables import RestoreTestFailure
+        detail = (" Diagnostic: " + str(error)) if isinstance(error, RestoreTestFailure) else ""
+        message = 'FAILED archive verification stage: ' + STAGE + '. No source data changed.' + detail
         print(message)
         if os.environ.get('GITHUB_STEP_SUMMARY'):
             Path(os.environ['GITHUB_STEP_SUMMARY']).write_text(message, encoding='utf-8')
