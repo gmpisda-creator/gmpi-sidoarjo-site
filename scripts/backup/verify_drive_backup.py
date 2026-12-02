@@ -85,6 +85,7 @@ def main():
     require(hashlib.md5(content).hexdigest() == latest['md5Checksum'])
     STAGE = 'decryption and all file checksums'
     database, count = validate_archive(decrypt(bytes(content), os.environ['BACKUP_ENCRYPTION_PASSWORD']))
+    restored = None
     STAGE = 'PostgreSQL archive read test'
     with tempfile.TemporaryDirectory(prefix='gmpi-verify-') as temporary:
         dump = Path(temporary) / 'database.dump'
@@ -96,11 +97,19 @@ def main():
                             'postgres:17', 'pg_restore', '--file=/dev/null'],
                            stdin=source, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                            check=True, timeout=600)
+        if os.environ.get('GMPI_TEST_TABLE_RESTORE') == '1':
+            from restore_tables import restore_tables
+            STAGE = 'isolated application table restore and row counts'
+            restored = restore_tables(dump, temporary)
     summary = ('PASS: latest Drive archive downloaded and decrypted; all file hashes verified.\n'
                f'Storage objects verified: {count}. PostgreSQL archive fully read.\n'
                'No production data changed. No archive deleted.\n'
-               'NOT YET TESTED: restoration into a separate database, application behavior, and restored access policies.\n'
+               'NOT YET TESTED: full Supabase restoration, application behavior, and restored access policies.\n'
                'Automatic scheduling remains disabled.\n')
+    if restored is not None:
+        summary += (f'PASS isolated application table restore: {restored[0]} tables; {restored[1]} rows. Counts match archive COPY data; card tokens have no duplicates.\n'
+                    'LIMITED SCOPE: public table definitions and data only. Functions, constraints/indexes, triggers, RLS policies, managed auth/storage schemas and live application behavior are NOT restored or tested.\n'
+                    'Temporary database removed; production credentials were not provided.\n')
     print(summary)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         Path(os.environ['GITHUB_STEP_SUMMARY']).write_text(summary, encoding='utf-8')

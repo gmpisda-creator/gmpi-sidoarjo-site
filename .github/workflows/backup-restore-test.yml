@@ -1,0 +1,28 @@
+name: GMPI test table recovery (isolated)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gmpi-backup
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install backup tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/backup-venv"
+          "$RUNNER_TEMP/backup-venv/bin/pip" install -r scripts/backup/requirements.txt
+          docker pull postgres:17
+      - name: Validate archive and restore application tables in isolation
+        env:
+          GMPI_TEST_TABLE_RESTORE: "1"
+          BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
+          BACKUP_GOOGLE_DRIVE_CREDENTIALS: ${{ secrets.BACKUP_GOOGLE_DRIVE_CREDENTIALS }}
+        run: '"$RUNNER_TEMP/backup-venv/bin/python" scripts/backup/verify_drive_backup.py'
