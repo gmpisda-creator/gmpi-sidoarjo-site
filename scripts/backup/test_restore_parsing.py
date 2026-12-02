@@ -28,3 +28,20 @@ class SafeDiagnosticTests(unittest.TestCase):
         self.assertEqual(failure_label(b'ERROR: database "restore_test" does not exist'), 'DATABASE_MISSING')
         self.assertEqual(failure_label(b'ERROR: function private_function does not exist'), 'DEPENDENCY_MISSING')
         self.assertEqual(failure_label(b'arbitrary secret-token-output'), 'COMMAND_FAILED')
+
+
+class CheckDependencyTests(unittest.TestCase):
+    def test_only_exact_album_validator_is_preserved_in_order(self):
+        toc = """10; 1 1 FUNCTION public valid_activity_album(text[]) postgres
+11; 1 2 FUNCTION public valid_activity_album(text) postgres
+12; 1 3 FUNCTION public has_admin_role(text[]) postgres
+13; 1 4 TABLE public activity_posts postgres
+14; 1 5 TABLE public member_cards postgres
+15; 1 6 TABLE public member_registrations postgres
+16; 0 4 TABLE DATA public activity_posts postgres"""
+        selected, tables = selected_entries(toc)
+        self.assertIn('FUNCTION public valid_activity_album(text[])', selected)
+        self.assertNotIn('valid_activity_album(text)', selected)
+        self.assertNotIn('has_admin_role', selected)
+        self.assertLess(selected.index('FUNCTION'), selected.index('TABLE'))
+        self.assertIn('activity_posts', tables)

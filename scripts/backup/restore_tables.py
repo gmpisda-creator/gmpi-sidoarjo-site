@@ -10,9 +10,15 @@ from run_backup import require
 def selected_entries(toc):
     selected = []
     tables = []
-    # Deliberately exclude functions, triggers, policies, ACLs and managed schemas.
+    # Restore the one known pure CHECK dependency from the archive, preserving
+    # its original definition/order. Never substitute a stub or drop the CHECK.
+    # Other functions, triggers, policies, ACLs and managed schemas stay excluded.
+    check_function = re.compile(r'^\d+; \d+ \d+ FUNCTION public valid_activity_album\(text\[\]\) .+$')
     pattern = re.compile(r'^\d+; \d+ \d+ (TABLE DATA|TABLE|SEQUENCE OWNED BY|SEQUENCE SET|SEQUENCE|DEFAULT|TYPE) public ([a-z_][a-z_0-9]*) (.+)$')
     for line in toc.splitlines():
+        if check_function.fullmatch(line):
+            selected.append(line)
+            continue
         match = pattern.match(line)
         if match:
             selected.append(line)
@@ -54,6 +60,7 @@ def failure_label(error):
     for label, patterns in (
         ('SERVER_NOT_READY', ('connection refused', 'the database system is starting up', 'no such file or directory')),
         ('DATABASE_MISSING', ('database "restore_test" does not exist',)),
+        ('ALBUM_CHECK_FUNCTION_MISSING', ('function public.valid_activity_album',)),
         ('DEPENDENCY_MISSING', ('does not exist', 'could not access file')),
         ('PERMISSION_DENIED', ('permission denied',)),
         ('DUPLICATE_OBJECT', ('already exists',)),

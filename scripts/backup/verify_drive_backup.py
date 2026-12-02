@@ -108,7 +108,7 @@ def main():
                'Automatic scheduling remains disabled.\n')
     if restored is not None:
         summary += (f'PASS isolated application table restore: {restored[0]} tables; {restored[1]} rows. Counts match archive COPY data; card tokens have no duplicates.\n'
-                    'LIMITED SCOPE: public table definitions and data only. Functions, constraints/indexes, triggers, RLS policies, managed auth/storage schemas and live application behavior are NOT restored or tested.\n'
+                    'LIMITED SCOPE: public table definitions/data plus the archived album CHECK validator. Inline CHECKs are retained. Other functions, post-data constraints/indexes, triggers, RLS policies, managed auth/storage schemas and live application behavior are NOT restored or tested.\n'
                     'Temporary database removed; production credentials were not provided.\n')
     print(summary)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
