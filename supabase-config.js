@@ -4,6 +4,6 @@
   NEVER put the service_role/secret key in this file.
 */
 window.GMPI_SUPABASE_CONFIG = Object.freeze({
-  url: 'https://iapwzhlcwprzojeruymm.supabase.co',
-  publishableKey: 'sb_publishable_R8Ua9s93ZK88kcFpTY7Tng_pQyapURb' // Add the project publishable (anon) key here; never use service_role.
+  url: 'https://xgyigpfxpzvephfwktoc.supabase.co',
+  publishableKey: 'sb_publishable_f8Mq6cYWXu2hSzTJfMxoWg_Zg0U-xv6' // Add the project publishable (anon) key here; never use service_role.
 });
