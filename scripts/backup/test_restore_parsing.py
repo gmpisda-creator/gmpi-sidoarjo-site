@@ -1,5 +1,5 @@
 import unittest
-from restore_tables import selected_entries, copy_counts
+from restore_tables import selected_entries, copy_counts, failure_label
 
 
 class RestoreParsingTests(unittest.TestCase):
@@ -21,3 +21,10 @@ class RestoreParsingTests(unittest.TestCase):
                          {'member_cards': 2, 'member_registrations': 0})
         with self.assertRaises(ValueError):
             copy_counts('COPY public.member_cards (id) FROM stdin;\n1')
+
+
+class SafeDiagnosticTests(unittest.TestCase):
+    def test_safe_labels(self):
+        self.assertEqual(failure_label(b'ERROR: database "restore_test" does not exist'), 'DATABASE_MISSING')
+        self.assertEqual(failure_label(b'ERROR: function private_function does not exist'), 'DEPENDENCY_MISSING')
+        self.assertEqual(failure_label(b'arbitrary secret-token-output'), 'COMMAND_FAILED')
