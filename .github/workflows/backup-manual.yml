@@ -1,6 +1,9 @@
-name: GMPI encrypted backup (manual test)
+name: GMPI encrypted backup (daily 02.00 WIB)
 on:
   workflow_dispatch:
+  schedule:
+    # GitHub cron uses UTC: 19:00 UTC = 02:00 WIB the following day.
+    - cron: '0 19 * * *'
 permissions:
   contents: read
 concurrency:

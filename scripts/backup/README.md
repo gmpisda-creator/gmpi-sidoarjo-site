@@ -1,7 +1,17 @@
-# GMPI Backup — manual testing only
+# GMPI Backup — daily 02.00 WIB
 
-No cron schedule, deletion, retention rotation, or email notification is configured.
-This workflow must run on main through workflow_dispatch. Four GitHub repository
+Owner-approved daily schedule: `0 19 * * *` UTC, equivalent to 02.00 WIB
+(Asia/Jakarta) the following day. GitHub schedules may be delayed or skipped;
+this is not an exact-time guarantee. Runs use the default branch (main).
+Manual workflow_dispatch remains available on main. No automatic deletion,
+retention rotation, or custom success/failure email is configured. All existing
+archives are retained. Until notifications and quota monitoring are configured,
+check Actions results and available Drive space regularly; silence is not success.
+GitHub may disable scheduled workflows in public repositories after 60 days of
+repository inactivity. To pause, disable the workflow in Actions (also disables
+manual runs) or remove its schedule via reviewed change.
+
+ Four GitHub repository
 secrets are required: BACKUP_DATABASE_URL (session pooler URI),
 BACKUP_ENCRYPTION_PASSWORD (at least 24 characters; keep separately for recovery),
 BACKUP_SUPABASE_SECRET_KEY (dedicated sb_secret_ key), and
@@ -19,14 +29,14 @@ Encryption format: GMPIBKP1 (8 bytes), salt (16), nonce (12), then AES-256-GCM
 ciphertext including tag. Entire 36-byte header is authenticated. Key derivation:
 PBKDF2-HMAC-SHA256, 600000 iterations, UTF-8 password. Decryption is checked locally;
 Drive size and MD5 metadata verify upload. This is NOT proof of database restoration.
-The manual job caps total logical dump plus downloaded objects at 512 MiB and fails
+The job caps total logical dump plus downloaded objects at 512 MiB and fails
 instead of silently omitting data. There is no automatic removal of older backups;
-review quota and retention before every manual run. A failed verification after
+review Drive quota regularly and before extra manual runs. A failed verification after
 upload may leave an encrypted file in Drive; inspect it before retrying.
 
 ## Recovery and limitations
 
-Keep the source system unchanged while taking the manual snapshot (no registrations,
+Keep the source system unchanged while taking each snapshot (no registrations,
 photo changes, issuance, etc.). pg_dump provides a database snapshot, but Storage
 is downloaded afterwards and does not share that transaction. Stop writes for a
 consistent cross-service backup. The script checks downloaded sizes but cannot
@@ -49,8 +59,11 @@ with compatible extensions and reviewed schema/role setup. Recreate Storage buck
 with original privacy settings and policies, and upload objects to their original
 bucket/key paths listed in manifest.json. Never make private buckets public.
 Verify table counts, card tokens, photos and access control in the isolated restore.
-Do not enable a recurring schedule until restoration has been tested and retention,
-quota monitoring, failure notification and credential access review are agreed.
+The isolated table-recovery rehearsal passed on run #3. This is not a full
+Supabase/application/security recovery test. The owner approved daily 02.00 WIB
+backups with all archives retained and email setup deferred. Quota monitoring and
+failure notification remain operational gaps; do not treat this as unattended
+recovery readiness. No write lock is imposed on production during scheduled runs.
 
 Restrict repository write access: collaborators who can change workflows can use
 repository secrets. Do not enable pull_request or pull_request_target triggers for
@@ -91,7 +104,7 @@ It excludes functions, constraints/indexes, triggers, RLS, ACLs, auth/storage ma
 schemas and Supabase services. Do NOT use this test's database as an application or
 production replacement. A pass cannot certify access control or application behavior.
 Unsupported table types/default dependencies cause failure rather than skipped rows.
-Full Supabase recovery and authorization tests remain pending. No schedule enabled.
+Full Supabase recovery and authorization tests remain pending. Recovery tests remain manual.
 
 Recovery dependency correction: public.activity_posts has an inline CHECK calling
 public.valid_activity_album(text[]). The TOC selector now includes exactly that
