@@ -1,0 +1,65 @@
+# GMPI Backup — manual testing only
+
+No cron schedule, deletion, retention rotation, or email notification is configured.
+This workflow must run on main through workflow_dispatch. Four GitHub repository
+secrets are required: BACKUP_DATABASE_URL (session pooler URI),
+BACKUP_ENCRYPTION_PASSWORD (at least 24 characters; keep separately for recovery),
+BACKUP_SUPABASE_SECRET_KEY (dedicated sb_secret_ key), and
+BACKUP_GOOGLE_DRIVE_CREDENTIALS (authorized-user JSON from authorize_drive.py).
+Never put their values in Git, logs, screenshots, or chat.
+
+The workflow checks the Google account is gmpisda@gmail.com, exports a PostgreSQL
+custom archive with PostgreSQL 17 tools, inventories/downloads all Storage buckets,
+creates an encrypted archive and uploads it to an app-created folder
+`GMPI Backup - Privat`. Existing folders/files must have only the official owner's
+permission; unexpected sharing stops the workflow. drive.file scope does not let
+this app adopt arbitrary folders created through the Arena connector.
+
+Encryption format: GMPIBKP1 (8 bytes), salt (16), nonce (12), then AES-256-GCM
+ciphertext including tag. Entire 36-byte header is authenticated. Key derivation:
+PBKDF2-HMAC-SHA256, 600000 iterations, UTF-8 password. Decryption is checked locally;
+Drive size and MD5 metadata verify upload. This is NOT proof of database restoration.
+The manual job caps total logical dump plus downloaded objects at 512 MiB and fails
+instead of silently omitting data. There is no automatic removal of older backups;
+review quota and retention before every manual run. A failed verification after
+upload may leave an encrypted file in Drive; inspect it before retrying.
+
+## Recovery and limitations
+
+Keep the source system unchanged while taking the manual snapshot (no registrations,
+photo changes, issuance, etc.). pg_dump provides a database snapshot, but Storage
+is downloaded afterwards and does not share that transaction. Stop writes for a
+consistent cross-service backup. The script checks downloaded sizes but cannot
+guarantee cross-service consistency during concurrent writes.
+
+This is a logical database and Storage backup, NOT a complete Supabase platform
+image. Ownership and grants are deliberately not restored by this dump. Custom
+roles/passwords, project auth settings, edge functions and their secrets, API keys,
+cron runtime state and project infrastructure require separate reviewed recovery
+configuration. The SQL migrations and corrected manually applied SQL must also be
+preserved. A permission/version error in pg_dump fails the job, never yields success.
+Do not import blindly into an existing live project.
+
+For offline inspection, install requirements.txt locally, download the encrypted
+archive, then run `python restore_archive.py ARCHIVE.gmpibak NEW_PRIVATE_FOLDER`.
+The password is prompted without echo. This decrypts and validates object/database
+hashes without touching any database. Output includes personal data: do not sync it
+to shared folders. Test database restoration only on a separate isolated database,
+with compatible extensions and reviewed schema/role setup. Recreate Storage buckets
+with original privacy settings and policies, and upload objects to their original
+bucket/key paths listed in manifest.json. Never make private buckets public.
+Verify table counts, card tokens, photos and access control in the isolated restore.
+Do not enable a recurring schedule until restoration has been tested and retention,
+quota monitoring, failure notification and credential access review are agreed.
+
+Restrict repository write access: collaborators who can change workflows can use
+repository secrets. Do not enable pull_request or pull_request_target triggers for
+this backup. No plaintext artifacts are uploaded to GitHub. Runner temporary files
+are removed on ordinary completion/failure and the hosted runner is ephemeral.
+
+## Local tests
+
+`python -m unittest discover -s scripts/backup -p 'test_*.py'`
+
+Mock/non-sensitive encryption tests cover roundtrip, wrong password, header changes
+and ciphertext tampering. Production credentials are not used by these tests.
