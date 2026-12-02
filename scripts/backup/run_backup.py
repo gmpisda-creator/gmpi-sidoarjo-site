@@ -8,7 +8,7 @@ import subprocess
 import tarfile
 import tempfile
 from datetime import datetime, timezone
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlparse, unquote, parse_qs
 
 import requests
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -113,10 +113,32 @@ def backup_storage(root, secret):
 
 
 
+def database_environment(uri):
+    """PGDATABASE is a database name, not a connection-URI transport."""
+    parsed = urlparse(uri)
+    require(parsed.scheme in ('postgres', 'postgresql') and parsed.password and parsed.username)
+    require(parsed.hostname and (parsed.hostname.endswith('.supabase.co') or parsed.hostname.endswith('.supabase.com')))
+    require(PROJECT in unquote(parsed.username) or parsed.hostname == f'db.{PROJECT}.supabase.co')
+    require(not parsed.fragment and parsed.path.startswith('/') and len(parsed.path) > 1)
+    require('[YOUR-PASSWORD]' not in uri)
+    # Fail rather than silently discard URI options. Never weaken TLS.
+    options = parse_qs(parsed.query, strict_parsing=True)
+    require(set(options) <= {'sslmode'})
+    sslmode = options.get('sslmode', ['require'])
+    require(len(sslmode) == 1 and sslmode[0] in ('require', 'verify-ca', 'verify-full'))
+    return {
+        'PGHOST': parsed.hostname, 'PGPORT': str(parsed.port or 5432),
+        'PGUSER': unquote(parsed.username), 'PGPASSWORD': unquote(parsed.password),
+        'PGDATABASE': unquote(parsed.path[1:]), 'PGSSLMODE': sslmode[0],
+        'PGCONNECT_TIMEOUT': '30',
+    }
+
+
 def database_failure_code(error):
     """Return only fixed labels, never echo provider output or extracted values."""
     text = error.decode('utf-8', errors='replace').lower()
     rules = [
+        ('DB_LOCAL_SOCKET', ('/var/run/postgresql', '/tmp/.s.pgsql')),
         ('DB_AUTH_FAILED', ('password authentication failed', 'authentication failed')),
         ('DB_POOLER_USER', ('tenant or user not found',)),
         ('DB_VERSION_MISMATCH', ('server version mismatch', 'aborting because of server version')),
@@ -142,11 +164,8 @@ def main():
     password = os.environ['BACKUP_ENCRYPTION_PASSWORD']
     secret = os.environ['BACKUP_SUPABASE_SECRET_KEY']
     info = json.loads(os.environ['BACKUP_GOOGLE_DRIVE_CREDENTIALS'])
-    parsed = urlparse(database)
-    require(parsed.scheme in ('postgres', 'postgresql') and parsed.password)
-    require(parsed.hostname and (parsed.hostname.endswith('.supabase.co') or parsed.hostname.endswith('.supabase.com')))
-    require(PROJECT in (parsed.username or '') or parsed.hostname == f'db.{PROJECT}.supabase.co')
-    require('[YOUR-PASSWORD]' not in database and len(password) >= 24)
+    pg_env = database_environment(database)
+    require(len(password) >= 24)
     require(secret.startswith('sb_secret_'))
     require(info.get('token_uri') == 'https://oauth2.googleapis.com/token' and info.get('refresh_token'))
     require(set(info.get('scopes', [])) == {'https://www.googleapis.com/auth/drive.file'})
@@ -159,11 +178,12 @@ def main():
         root = Path(temp)
         (root / 'objects').mkdir()
         STAGE = 'database export'
-        # PGDATABASE never appears in command arguments or logs. Enforce TLS.
-        env = dict(os.environ, PGDATABASE=database, PGSSLMODE='require', PGCONNECT_TIMEOUT='30')
+        # Only environment variable names reach Docker arguments; never values.
+        env = dict(os.environ, **pg_env)
+        docker_env = [arg for name in pg_env for arg in ('-e', name)]
         dump = root / 'database.dump'
         with dump.open('wb') as output:
-            result = subprocess.run(['docker', 'run', '--rm', '-e', 'PGDATABASE', '-e', 'PGSSLMODE', '-e', 'PGCONNECT_TIMEOUT',
+            result = subprocess.run(['docker', 'run', '--rm', *docker_env,
                             'postgres:17', 'pg_dump', '--format=custom', '--no-owner', '--no-acl',
                             '--lock-wait-timeout=60000'], env=env, stdout=output,
                            stderr=subprocess.PIPE, check=False, timeout=900)
