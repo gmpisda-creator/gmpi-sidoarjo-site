@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kebijakan privasi GMPI Backup: penggunaan akses Google Drive untuk cadangan administrasi GMPI DPD Sidoarjo.">
+<title>Kebijakan Privasi GMPI Backup — GMPI DPD Sidoarjo</title>
+  <style>
+    :root{--ink:#191817;--muted:#655f55;--paper:#f3f0e8;--card:#fffefa;--red:#bd2028;--gold:#c49a3a;--line:#e3ddcf}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{background:#111;color:#fff;padding:16px max(20px,calc((100vw - 900px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px}header a{color:#e3c16d;text-decoration:none;font-weight:700}.brand{font-weight:900;letter-spacing:.12em}.brand small{display:block;font-size:10px;letter-spacing:.2em;color:#c6c0b2}
+    main{max-width:900px;margin:38px auto;padding:0 20px 48px}.card{background:var(--card);border:1px solid var(--line);padding:clamp(22px,4vw,42px);box-shadow:0 12px 32px #241d0d0a}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:10px 0 18px}h2{font-size:21px;margin:26px 0 8px}p{margin:8px 0 14px}ul{padding-left:23px}li{margin:7px 0}.limit{padding:16px 18px;margin:18px 0;background:#fbf4e4;border-left:4px solid var(--gold)}.limit strong{display:block;margin-bottom:4px}.back{display:inline-block;margin-top:20px;color:var(--red);font-weight:800;text-decoration:none}.foot{color:var(--muted);font-size:13px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+    @media(max-width:600px){header{padding:14px 16px}main{margin:18px auto;padding:0 12px 30px}.card{padding:22px 18px}}
+  </style>
+</head>
+<body>
+<header><a class="brand" href="/">GMPI<small>DPD SIDOARJO</small></a><a href="/">← Beranda</a></header>
+<main><article class="card">
+<div class="eyebrow">Administrasi organisasi</div>
+<h1>Kebijakan Privasi GMPI Backup</h1>
+<p>GMPI Backup adalah aplikasi pencadangan administrasi yang dikelola oleh GMPI DPD Sidoarjo. Aplikasi ini ditujukan untuk pengelola resmi organisasi, bukan layanan login untuk anggota atau masyarakat umum. Kontak pengelola: <a href="mailto:gmpisda@gmail.com">gmpisda@gmail.com</a>.</p>
+<div class="limit"><strong>Status penyiapan</strong>Otomatisasi backup masih dalam penyiapan dan belum dinyatakan aktif atau teruji. Halaman ini menjelaskan tujuan dan ketentuan penggunaannya, bukan bukti bahwa backup telah berhasil dibuat. Pengelola harus memeriksa hasil pencadangan dan menguji pemulihan sebelum mengandalkannya.</div>
+<h2>Data yang diproses</h2>
+<p>Sumber cadangan adalah database dan berkas Storage milik sistem GMPI DPD Sidoarjo. Cadangan dapat memuat data anggota, nomor dan status KTA, data administrasi, nama, NIK, alamat, nomor kontak, foto profil, dan foto KTP. Data tersebut tidak ditampilkan pada halaman ini.</p>
+<p>Melalui izin OAuth dari pemilik akun Google resmi, aplikasi menggunakan Google Drive untuk membuat folder dan mengunggah arsip cadangan, membaca metadata berkas cadangan (seperti ID, nama, ukuran, dan waktu pembuatan), memeriksa hasil unggahan, serta mengelola cadangan sesuai masa simpan. Akses Google harus dibatasi pada cakupan yang diperlukan; aplikasi tidak ditujukan untuk membaca dokumen pribadi yang tidak terkait backup, kontak Google, atau isi Gmail.</p>
+<h2>Tujuan dan pembatasan penggunaan</h2>
+<p>Data dan akses Google hanya digunakan untuk pencadangan, pemeriksaan integritas, pengelolaan cadangan, dan pemulihan sistem GMPI. Data tidak dijual, digunakan untuk iklan atau penilaian kredit, maupun digunakan untuk melatih model kecerdasan buatan umum.</p>
+<p>Penggunaan serta pemindahan informasi yang diterima dari Google API oleh GMPI Backup akan mematuhi <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, termasuk persyaratan Limited Use. Pemindahan data dibatasi untuk penyediaan fungsi backup, kewajiban hukum, atau perlindungan keamanan sesuai kebijakan tersebut.</p>
+<h2>Lokasi pemrosesan dan pihak terkait</h2>
+<ul>
+<li><strong>Supabase:</strong> sumber database dan berkas sistem.</li>
+<li><strong>GitHub Actions:</strong> lingkungan eksekusi yang direncanakan untuk membaca sumber, membuat arsip, mengenkripsi, dan mengunggah cadangan. Data mentah hanya boleh berada sementara selama pekerjaan berlangsung, bukan pada repository, log, atau artefak publik.</li>
+<li><strong>Google Drive:</strong> tujuan arsip terenkripsi pada akun resmi organisasi. Folder tidak boleh dibagikan kepada publik atau melalui akses “siapa saja yang memiliki tautan”.</li>
+</ul>
+<p>Layanan tersebut memproses data sesuai ketentuan masing-masing dan dapat menggunakan infrastruktur di luar Indonesia. Akses manusia dibatasi kepada pengelola yang berwenang untuk administrasi, keamanan, dan pemulihan; pemeriksaan isi data hanya dilakukan bila diperlukan untuk tujuan tersebut dan sesuai izin atau dasar hukum yang berlaku.</p>
+<h2>Keamanan akses</h2>
+<p>Arsip harus dienkripsi sebelum diunggah. Kredensial database, kunci Storage, dan token OAuth tidak boleh disimpan dalam kode website atau repository, dicetak dalam log, atau dikirim melalui percakapan. Kredensial eksekusi disimpan sebagai secrets. Password pemulihan harus dicadangkan secara aman di luar repository. Pengelola harus membatasi akses akun, mengaktifkan autentikasi tambahan yang tersedia, dan mencabut kredensial bila diduga bocor. Tidak ada sistem penyimpanan yang dapat dijamin bebas risiko.</p>
+<h2>Masa simpan dan penghapusan</h2>
+<p>Jadwal serta rotasi otomatis belum diaktifkan. Sebelum diaktifkan, pengelola harus menetapkan masa simpan yang terbatas dan mendokumentasikannya; cadangan tidak boleh disimpan tanpa batas hanya karena kapasitas masih tersedia. Selama penyiapan, salinan yang tidak diperlukan ditinjau dan dihapus secara manual oleh pengelola.</p>
+<p>Cadangan tidak memperpanjang tujuan atau masa simpan data sumber. Ketentuan data anggota dijelaskan pada <a href="/privasi-pendaftaran">Pemberitahuan Privasi Pendaftaran</a>. Penghapusan pada sistem utama tidak langsung menghapus salinan historis: pengelola harus menangani cadangan terkait, termasuk salinan lokal dan sampah Drive, serta memastikan data yang telah dihapus tidak dimasukkan kembali saat pemulihan. Jika penyimpanan tambahan diwajibkan hukum, akses dan masa simpannya harus dibatasi sesuai kebutuhan.</p>
+<h2>Mencabut izin Google</h2>
+<p>Pemilik akun dapat mencabut akses GMPI Backup melalui <a href="https://myaccount.google.com/connections">halaman koneksi pihak ketiga Akun Google</a>. Pencabutan menghentikan akses Google berikutnya, tetapi tidak otomatis menghapus arsip yang sudah tersimpan. Pengelola juga harus menghentikan jadwal pekerjaan dan menghapus token yang tidak lagi digunakan. Arsip dapat dihapus oleh pemiliknya melalui Drive, termasuk pengosongan sampah bila penghapusan permanen diperlukan.</p>
+<h2>Permintaan akses, koreksi, atau penghapusan</h2>
+<p>Hubungi <a href="mailto:gmpisda@gmail.com?subject=Privasi%20GMPI%20Backup">gmpisda@gmail.com</a> dengan subjek “Privasi GMPI Backup”. Jelaskan permintaan tanpa menyertakan NIK lengkap, foto KTP, password, atau token. Pengelola akan memverifikasi identitas dan kewenangan sebelum memproses permintaan, serta menjelaskan bila ada data yang wajib dipertahankan. Permintaan terkait backup mencakup peninjauan salinan historis, bukan hanya data aktif.</p>
+<h2>Perubahan kebijakan</h2>
+<p>Perubahan fungsi, cakupan akses, atau masa simpan akan dicerminkan pada halaman ini. Izin tambahan tidak akan dianggap diberikan hanya karena kebijakan berubah; pemilik akun harus memberikan persetujuan OAuth yang diperlukan.</p>
+<p class="foot">Versi 1 — 31 Oktober 2026. Penerbit: GMPI DPD Sidoarjo. Status: kebijakan penyiapan GMPI Backup.</p>
+<a class="back" href="/">Kembali ke beranda ↗</a>
+</article></main>
+</body></html>
