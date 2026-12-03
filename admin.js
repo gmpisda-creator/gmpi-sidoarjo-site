@@ -996,7 +996,24 @@
     const save = make('button', 'admin-button admin-button-red', 'Simpan struktur'); save.type = 'submit';
     const view = make('a', 'admin-link-button', 'Lihat di beranda ↗'); view.href = 'index.html#struktur'; view.target = '_blank'; view.rel = 'noopener';
     const btnRow = make('div', 'card-buttons org-admin-actions'); btnRow.append(save, view);
-    formEl.append(groupsHost, btnRow);
+    const importBox = make('div', 'org-sk-import');
+    const importButton = make('button', 'admin-button', 'Lengkapi dari SK 023 — tanpa menimpa data');
+    importButton.type = 'button';
+    const importStatus = make('p', 'privacy-mini', 'Sumber: lampiran SK 023/SK/DPP-GMPI/V/2026, 05 Juni 2026. Nama dan foto yang sudah diisi dipertahankan. Foto baru dapat diunggah nanti. Periksa hasil sebelum Simpan struktur.');
+    importStatus.setAttribute('role', 'status');
+    importButton.addEventListener('click', () => {
+      if (!window.GMPIStrukturSK) { setMessage('Pemuatan data SK belum selesai. Muat ulang halaman.', 'error'); return; }
+      if (removed.length) { setMessage('Simpan atau muat ulang perubahan penghapusan dahulu sebelum melengkapi dari SK.', 'warning'); return; }
+      const result = window.GMPIStrukturSK.merge(rows);
+      rows = result.rows;
+      build(); refreshPreview();
+      const r = result.report;
+      importStatus.textContent = `Draf SK: ${r.added} baris baru, ${r.filled} posisi kosong diisi, ${r.skipped} entri sudah tersedia dilewati. Belum disimpan. Periksa pratinjau lalu tekan Simpan struktur. Nama mengikuti ejaan SK; jabatan Ketua Harian I/II mengikuti urutan SK. ` +
+        (r.review.length ? 'Perlu diperiksa manual (tidak ditambahkan): ' + r.review.join('; ') : 'Foto lama tidak diubah.');
+      setMessage('Draf struktur dilengkapi dari SK. Periksa hasilnya dan tekan Simpan struktur untuk menerbitkan.', 'warning');
+    });
+    importBox.append(importButton, importStatus);
+    formEl.append(importBox, groupsHost, btnRow);
     formEl.addEventListener('submit', async event => {
       event.preventDefault();
       rows = rows.filter(r => SECTIONS.some(([key]) => key === r.section));
