@@ -1002,7 +1002,12 @@
     build();
     const save = make('button', 'admin-button admin-button-red', 'Simpan struktur'); save.type = 'submit';
     const view = make('a', 'admin-link-button', 'Lihat di beranda ↗'); view.href = 'index.html#struktur'; view.target = '_blank'; view.rel = 'noopener';
-    const btnRow = make('div', 'card-buttons org-admin-actions'); btnRow.append(save, view);
+    const printStructure = make('button', 'admin-button', 'Cetak laporan struktur'); printStructure.type = 'button';
+    printStructure.addEventListener('click', () => {
+      if (!window.GMPIStrukturPrint) { setMessage('Fitur cetak belum termuat. Muat ulang halaman setelah menyimpan perubahan.', 'error'); return; }
+      if (!window.GMPIStrukturPrint.open(rows, photoUrl)) setMessage('Izinkan pop-up untuk website ini, lalu klik Cetak laporan struktur kembali.', 'warning');
+    });
+    const btnRow = make('div', 'card-buttons org-admin-actions'); btnRow.append(save, view, printStructure);
     const importBox = make('div', 'org-sk-import');
     const importButton = make('button', 'admin-button', 'Lengkapi dari SK 023 — tanpa menimpa data');
     importButton.type = 'button';
