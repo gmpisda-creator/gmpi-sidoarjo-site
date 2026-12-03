@@ -217,7 +217,26 @@
         <form id="join-form" class="registration-form">
           <p class="form-context" id="join-context" hidden></p>
           <div class="pledge-box">
-            <label><input id="join-pledge" name="pledge" type="checkbox" required><span><b>PERNYATAAN SIKAP &amp; KESETIAAN</b><br>Dengan kesadaran penuh, saya menyatakan setia kepada NKRI, Pancasila, UUD 1945, serta siap mematuhi AD/ART, Kode Etik, ketentuan organisasi, dan komando perjuangan GMPI Sidoarjo dengan semangat <em>“Setia Bersaudara Sampai Urat Nadi”.</em></span></label>
+            <details class="integrity-pledge">
+              <summary><strong>BACA PAKTA INTEGRITAS GMPI</strong> — Setia Bersaudara Sampai Urat Nadi</summary>
+              <div class="integrity-content">
+                <p>Dengan kesadaran penuh dan tanpa paksaan, saya menyatakan komitmen berikut sebagai calon anggota Gerakan Militansi Pejuang Indonesia (GMPI):</p>
+                <ol>
+                  <li><strong>Setia kepada bangsa dan negara.</strong> Menjunjung tinggi Pancasila, UUD Negara Republik Indonesia Tahun 1945, NKRI, dan Bhinneka Tunggal Ika, serta menaati hukum yang berlaku.</li>
+                  <li><strong>Menjaga kehormatan organisasi.</strong> Mematuhi AD/ART, Kode Etik, serta keputusan organisasi yang sah dan tidak bertentangan dengan hukum. Menjaga nama baik GMPI melalui perkataan, sikap, dan perbuatan yang bertanggung jawab.</li>
+                  <li><strong>Setia dalam persaudaraan.</strong> Menghormati dan menjaga martabat sesama anggota. Tidak memfitnah, mengadu domba, merendahkan, atau dengan sengaja merusak persatuan dan kepercayaan.</li>
+                  <li><strong>Hadir dalam suka dan duka.</strong> Menguatkan saudara yang sedang lemah, membantu yang mengalami kesulitan sesuai kemampuan, dan mewujudkan persaudaraan dalam tindakan nyata.</li>
+                  <li><strong>Jujur dan bertanggung jawab.</strong> Bersikap disiplin dan amanah. Tidak menyalahgunakan jabatan, KTA, nama, lambang, dana, atau fasilitas GMPI untuk kepentingan pribadi atau tindakan melawan hukum.</li>
+                  <li><strong>Berani membela kebenaran.</strong> Membela keadilan dan kepentingan masyarakat melalui cara yang sah, damai, dan bermartabat. Menolak kekerasan, intimidasi, pemerasan, diskriminasi, dan tindakan sewenang-wenang.</li>
+                  <li><strong>Menyelesaikan perselisihan secara bermartabat.</strong> Mengutamakan dialog, musyawarah, dan mekanisme organisasi. Kritik yang jujur dan laporan pelanggaran dengan iktikad baik bukanlah pengkhianatan.</li>
+                  <li><strong>Mempertanggungjawabkan perbuatan.</strong> Bersedia mengikuti pemeriksaan dan menerima sanksi sesuai ketentuan organisasi melalui proses yang adil serta kesempatan memberikan penjelasan.</li>
+                </ol>
+                <blockquote>Saya memilih bersaudara bukan hanya ketika senang, tetapi juga ketika menghadapi kesulitan. Saya akan menjaga amanah, merawat persatuan, dan mengingatkan saudara ketika keliru. Kesetiaan saya bukan untuk menutupi kesalahan, melainkan untuk saling menjaga agar tetap berada di jalan kebenaran.<br><br><strong>GMPI — SETIA BERSAUDARA SAMPAI URAT NADI!</strong></blockquote>
+                <p>“Setia Bersaudara Sampai Urat Nadi” adalah tekad memelihara persaudaraan dengan hati, kehormatan, dan tanggung jawab, bukan pembenaran untuk melanggar hukum atau menyakiti siapa pun.</p>
+              </div>
+            </details>
+            <label><input id="join-pledge" name="pledge" type="checkbox" required aria-describedby="pledge-help"><span><b>PERSETUJUAN PAKTA INTEGRITAS</b><br>Saya telah membaca, memahami, dan menyetujui seluruh Pakta Integritas GMPI di atas secara sadar dan tanpa paksaan, dengan semangat <em>“Setia Bersaudara Sampai Urat Nadi”.</em></span></label>
+            <p id="pledge-help" class="field-help">Dengan mencentang, Anda menyatakan setuju. Persetujuan dicatat bersama data saat pendaftaran berhasil dikirim. Keanggotaan dan penerbitan KTA tetap melalui verifikasi admin.</p>
           </div>
           <div class="registration-subhead"><span>01</span> DATA PRIBADI <small>Isi sesuai identitas</small></div>
           <div class="form-row"><div><label for="join-name">Nama lengkap</label><input id="join-name" name="name" autocomplete="name" placeholder="Nama sesuai KTP" required></div><div><label for="join-nik">NIK KTP</label><input id="join-nik" name="nik" type="text" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" minlength="16" autocomplete="off" placeholder="16 digit angka" aria-describedby="nik-help" required><small class="field-help" id="nik-help">Tepat 16 digit. Masukkan hanya melalui kanal resmi yang aman.</small></div></div>
