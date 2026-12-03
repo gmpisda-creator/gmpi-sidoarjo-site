@@ -205,7 +205,7 @@
     if (key === 'siaga' && canSeeSiaga()) return renderSiaga();
     if (key === 'sos' && canEditContent()) return renderSos();
     if (key === 'struktur' && canEditContent()) return renderStruktur();
-    if (key === 'dpc' && canEditContent()) return window.GMPIDpc.admin({client, workspace});
+    if (key === 'dpc' && canEditContent()) return window.GMPIDpc.admin({client, workspace, uploadImage});
     if (key === 'sebaran' && canEditSebaran()) return renderSebaran();
     if (key === 'rsvp' && canSeeRsvp()) return renderRsvp();
     if (key === 'dues' && canSeeDues()) return renderDues();
