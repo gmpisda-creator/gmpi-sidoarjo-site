@@ -122,3 +122,6 @@
 .org-admin-preview .org-group{border-top-color:#e51c24!important}
 .org-admin-preview .org-branch{border-top-color:#171715!important}
 .org-admin-preview .org-depts{border-top-color:#747347!important}
+
+.org-satgas { display: block; text-align: center; width: 100%; }
+.org-satgas-note { margin: 8px auto 20px; max-width: 620px; font-size: 12px; line-height: 1.7; color: #bdb9ad; }

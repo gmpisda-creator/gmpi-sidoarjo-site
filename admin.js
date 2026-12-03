@@ -801,7 +801,7 @@
       ['penasihat', 'Dewan Penasihat'], ['pembina', 'Dewan Pembina'], ['ketua', 'Ketua (satu orang, tetap)'],
       ['sekretaris', 'Sekretaris'], ['wakil_sekretaris', 'Wakil Sekretaris'],
       ['bendahara', 'Bendahara'], ['wakil_bendahara', 'Wakil Bendahara'],
-      ['ketua_harian', 'Ketua Harian'], ['humas', 'Humas'],
+      ['ketua_harian', 'Ketua Harian'], ['humas', 'Humas'], ['satgas', 'SATGAS — di bawah Ketua DPD'],
       ['departemen', 'Departemen (dipimpin Wakil Ketua Departemen)']
     ];
     // Jabatan dasar saat menambah orang baru. Ketua tidak bisa ditambah.
@@ -809,12 +809,18 @@
       penasihat: 'Dewan Penasihat', pembina: 'Dewan Pembina',
       sekretaris: 'Sekretaris', wakil_sekretaris: 'Wakil Sekretaris',
       bendahara: 'Bendahara', wakil_bendahara: 'Wakil Bendahara',
-      ketua_harian: 'Ketua Harian', humas: 'Humas'
+      ketua_harian: 'Ketua Harian', humas: 'Humas', satgas: 'Komandan Satgas'
     };
     const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
     // Jabatan yang selalu bernomor (I, II, III…). Penasihat/Pembina boleh sama.
     const NUMBERED = new Set(['ketua_harian', 'wakil_sekretaris', 'wakil_bendahara']);
     function nextJabatan(key, current) {
+      if (key === 'satgas') {
+        const used = new Set(current.map(x => (x.jabatan || '').trim().toLocaleLowerCase('id-ID')));
+        if (!used.has('komandan satgas')) return 'Komandan Satgas';
+        if (!used.has('wakil komandan satgas')) return 'Wakil Komandan Satgas';
+        return 'Anggota Satgas';
+      }
       const base = SECTION_DEFAULT[key] || 'Pengurus';
       if (key === 'penasihat' || key === 'pembina') return base;
       const used = new Set(current.map(x => (x.jabatan || '').trim().toLocaleLowerCase('id-ID')));
@@ -917,6 +923,7 @@
         const fs = make('fieldset', 'org-admin-group');
         fs.append(make('legend', '', label));
         const mine = rows.filter(r => r.section === key);
+        if (key === 'satgas') fs.append(make('p', 'privacy-mini', 'Satuan tugas di bawah Ketua DPD, berkoordinasi dengan Divisi Pertahanan dan Keamanan Anggota. Tambahkan Komandan, Wakil Komandan, lalu anggota sesuai penugasan. Nama jabatan dapat diedit. Jangan isi nama sebelum ada penunjukan.'));
         if (key !== 'departemen') mine.forEach(r => fs.append(rowEditor(r)));
         if (key === 'departemen') {
           fs.append(make('p', 'privacy-mini', 'Pengurus dengan nama divisi yang sama ditampilkan bersama. Jika nama divisi diubah, kelompok diperbarui setelah disimpan.'));
