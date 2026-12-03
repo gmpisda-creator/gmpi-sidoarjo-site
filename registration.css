@@ -22,3 +22,21 @@
 .integrity-content li { margin: 12px 0; }
 .integrity-content blockquote { margin: 18px 0; padding-left: 16px; border-left: 2px solid #d7b85b; }
 .pledge-box #pledge-help { margin: 12px 0 0; line-height: 1.7; }
+
+/* Decorative watermark stays behind the copy, never fading the text itself. */
+.integrity-content {
+  position: relative;
+  isolation: isolate;
+}
+.integrity-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("assets/logo-gmpi-sidoarjo.webp") center center / min(72%, 390px) auto no-repeat;
+  opacity: 0.075;
+  pointer-events: none;
+}
+@media print {
+  .integrity-content::before { display: none; }
+}
