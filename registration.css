@@ -12,3 +12,13 @@
 .join-share-open:hover,.join-share-copy:hover{background:var(--gold);color:#17140c}
 .join-share-copy{border-color:rgba(255,255,255,.25);color:#d5d1c7}
 .join-share-actions>small{min-height:12px;color:#d6cfbb;font-size:8px;line-height:1.5}
+
+/* Expandable integrity pledge: preserve the registration palette and layout. */
+.integrity-pledge { margin-bottom: 18px; }
+.integrity-pledge summary { cursor: pointer; color: #d7b85b; line-height: 1.6; font-size: 13px; }
+.integrity-pledge summary:focus-visible { outline: 2px solid #d7b85b; outline-offset: 5px; }
+.integrity-content { font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.integrity-content ol { padding-left: 22px; }
+.integrity-content li { margin: 12px 0; }
+.integrity-content blockquote { margin: 18px 0; padding-left: 16px; border-left: 2px solid #d7b85b; }
+.pledge-box #pledge-help { margin: 12px 0 0; line-height: 1.7; }
