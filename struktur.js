@@ -68,6 +68,20 @@
     });
     chart.append(branches, el('div', 'org-link'));
 
+    // Separate operational unit; do not conflate with the security department.
+    const satgas = by('satgas');
+    if (satgas.length) {
+      const unit = el('div', 'org-level org-satgas');
+      unit.append(el('h4', 'org-title', 'SATGAS'),
+        el('p', 'org-satgas-note', 'Di bawah Ketua DPD • Berkoordinasi dengan Divisi Pertahanan dan Keamanan Anggota'));
+      const rank = row => {
+        const title = (row.jabatan || '').trim().toLocaleLowerCase('id-ID');
+        return title === 'komandan satgas' ? 0 : title === 'wakil komandan satgas' ? 1 : 2;
+      };
+      unit.append(people(satgas.slice().sort((a, b) => rank(a) - rank(b)), photoUrl, 'md'));
+      chart.append(unit, el('div', 'org-link'));
+    }
+
     const depts = el('div', 'org-depts');
     depts.append(el('h4', 'org-title', 'Departemen'));
     const deptRows = by('departemen');
